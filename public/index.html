@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SqueezeBox — Shrink, Trim &amp; Convert Video Offline</title>
+  <meta name="description" content="A fast, private video utility. Shrink files under your target MB limit, trim clips, or convert formats entirely on your device with zero uploads.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="theme-color" content="#0173e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#241610" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://infamous-lucifer.github.io/squeezebox-video/">
+
+  <!-- Icons & Manifest -->
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+
+  <!-- Open Graph / Social Previews -->
+  <meta property="og:site_name" content="SqueezeBox">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SqueezeBox — Shrink, Trim &amp; Convert Video Offline">
+  <meta property="og:description" content="Hit exact MB limits, cut clips, and switch formats right on your device. Private, fast, and zero uploads.">
+  <meta property="og:url" content="https://infamous-lucifer.github.io/squeezebox-video/">
+  <meta property="og:image" content="https://infamous-lucifer.github.io/squeezebox-video/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SqueezeBox — private offline video compressor, trimmer, and converter">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SqueezeBox — Shrink, Trim &amp; Convert Video Offline">
+  <meta name="twitter:description" content="Hit exact MB limits, cut clips, and switch formats right on your device. Private, fast, and zero uploads.">
+  <meta name="twitter:image" content="https://infamous-lucifer.github.io/squeezebox-video/og-preview.png">
+  <meta name="twitter:image:alt" content="SqueezeBox — private offline video compressor, trimmer, and converter">
+
+  <!-- Self-hosted offline fonts (zero external CDN requests) -->
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="stylesheet" href="./style.css">
+  <script>
+    (function () {
+      const saved = localStorage.getItem('sb-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body data-mode="compress">
+  <a href="#main-content" class="skip-link">Skip to tool</a>
+
+  <!-- Full-window Drag & Drop Overlay -->
+  <div class="sb-drag-overlay" id="drag-overlay" hidden aria-hidden="true">
+    <div class="sb-drag-overlay-box">
+      <strong>Drop videos anywhere</strong>
+      <span>Queue one or multiple files to process locally</span>
+    </div>
+  </div>
+
+  <!-- Floating Sticker Header -->
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="#hero" class="brand" data-mode-jump="compress">SqueezeBox</a>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="#hero" data-nav-section="hero" aria-current="page">Tool</a>
+        <a href="#limits" data-nav-section="limits">Limits</a>
+        <a href="#faq" data-nav-section="faq">FAQ</a>
+      </nav>
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">◐</button>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- Full-bleed color-field hero + interactive workbench -->
+    <section class="sb-field sb-hero-field blue" id="hero" aria-label="SqueezeBox Video Workbench">
+      <div class="sb-wrap sb-hero-wrap">
+        <div class="sb-hero-grid">
+          <!-- Left: Massive tilted display headline -->
+          <div class="sb-hero-copy" id="hero-copy">
+            <span class="sb-eyebrow" id="hero-eyebrow">Private • Offline • No Watermarks</span>
+            <h1 id="hero-title">Make it<br>smaller.</h1>
+            <p class="hero-sub" id="hero-sub">Drop a video and shrink it under your exact size limit in seconds. Everything stays on your device—no uploads, no accounts, no bloat.</p>
+            <div class="sb-status-pills">
+              <span class="sb-pill" id="engine-status">Checking engine…</span>
+              <span class="sb-pill" id="runtime-pill">Private &amp; Local</span>
+            </div>
+            <div class="sb-hero-dl-row">
+              <a class="btn sb-dl-desktop-btn" href="https://github.com/infamous-lucifer/squeezebox-video/releases/latest" target="_blank" rel="noopener">Download Desktop App &nearr;</a>
+            </div>
+            <p class="sb-shortcuts-hint" aria-hidden="true">Shortcuts: <kbd>1</kbd> Compress · <kbd>2</kbd> Trim · <kbd>3</kbd> Convert · <kbd>Space</kbd> Play</p>
+          </div>
+
+          <!-- Right: Tilted Clay Workbench Card -->
+          <div class="sb-card sb-workbench" id="workbench">
+            <div class="sb-badge" id="hero-badge" aria-hidden="true">
+              <span id="hero-badge-text">Under<br>25 MB</span>
+            </div>
+
+            <div class="sb-card-top">
+              <span class="sb-tag" id="card-tag">Target MB</span>
+            </div>
+
+            <!-- Dropzone (supports single & multi-file batch!) -->
+            <div class="sb-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop video files here or click to choose">
+              <input type="file" id="file-input" accept="video/*,.mkv,.mov,.avi,.flv,.wmv,.webm,.mp4" multiple hidden>
+              <div class="sb-drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                  <rect x="6" y="14" width="52" height="36" rx="12" fill="currentColor" opacity="0.14"/>
+                  <path d="M32 42V22M32 22l-9 9M32 22l9 9" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <p class="sb-drop-title">Drop your video here</p>
+              <p class="sb-drop-hint">MP4, MOV, MKV, WebM, AVI — drop multiple files to batch</p>
+            </div>
+
+            <!-- Loaded Video Preview & Metadata -->
+            <div class="sb-file-panel" id="file-panel" hidden>
+              <div class="sb-preview-wrap">
+                <video id="video-preview" controls playsinline preload="metadata"></video>
+              </div>
+              <div class="sb-file-info">
+                <div class="sb-file-header">
+                  <strong id="file-name">video.mp4</strong>
+                  <div class="sb-file-actions">
+                    <button type="button" class="sb-add-more-btn" id="add-more-btn">+ Add more</button>
+                    <button type="button" class="sb-clear-btn" id="clear-file" hidden>Clear all</button>
+                  </div>
+                </div>
+                <div class="sb-meta-pills" id="file-meta"></div>
+              </div>
+
+              <!-- Batch Queue Strip (shown when 2+ files are loaded) -->
+              <div class="sb-queue" id="queue-box" hidden>
+                <span class="sb-label-sm">Queue (<span id="queue-count">0</span>)</span>
+                <ul class="sb-queue-list" id="queue-list"></ul>
+              </div>
+            </div>
+
+            <!-- Smart Pre-Flight Warning -->
+            <div class="sb-warning" id="warning-box" hidden role="status"></div>
+
+            <!-- Mode Controls -->
+            <div class="sb-controls" id="controls-area">
+              <!-- COMPRESS -->
+              <div class="sb-mode-panel" data-panel="compress">
+                <label class="sb-label">Pick a size limit</label>
+                <div class="sb-preset-row">
+                  <button type="button" class="sb-chip" data-mb="8">8 MB</button>
+                  <button type="button" class="sb-chip" data-mb="10">10 MB · Email</button>
+                  <button type="button" class="sb-chip" data-mb="16">16 MB</button>
+                  <button type="button" class="sb-chip is-active" data-mb="25">25 MB · Discord</button>
+                  <button type="button" class="sb-chip" data-mb="50">50 MB</button>
+                </div>
+                <div class="sb-slider-row">
+                  <input type="range" id="target-mb-range" min="1" max="150" value="25" aria-label="Target file size in megabytes">
+                  <div class="sb-num-badge"><span id="target-mb-label">25</span> MB</div>
+                </div>
+                <div class="sb-inline-row">
+                  <label class="sb-label-sm" for="compress-res">Resolution cap</label>
+                  <select id="compress-res" class="sb-select">
+                    <option value="0">Keep original</option>
+                    <option value="1080">Max 1080p</option>
+                    <option value="720">Max 720p</option>
+                    <option value="480">Max 480p</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- TRIM -->
+              <div class="sb-mode-panel" data-panel="trim" hidden>
+                <label class="sb-label">Cut start &amp; end time</label>
+                <!-- Visual Dual-Handle Trim Timeline Slider -->
+                <div class="sb-timeline" id="trim-timeline">
+                  <div class="sb-timeline-track">
+                    <div class="sb-timeline-fill" id="trim-fill"></div>
+                  </div>
+                  <input type="range" id="trim-range-start" min="0" max="10" step="0.1" value="0" aria-label="Trim start slider">
+                  <input type="range" id="trim-range-end" min="0" max="10" step="0.1" value="10" aria-label="Trim end slider">
+                </div>
+                <div class="sb-trim-grid">
+                  <div class="sb-trim-box">
+                    <span class="sb-label-sm">Start (sec)</span>
+                    <input type="number" id="trim-start" min="0" step="0.1" value="0" class="sb-input">
+                    <button type="button" class="sb-mini-btn" id="set-start-now">Use playhead</button>
+                  </div>
+                  <div class="sb-trim-box">
+                    <span class="sb-label-sm">End (sec)</span>
+                    <input type="number" id="trim-end" min="0.1" step="0.1" value="10" class="sb-input">
+                    <button type="button" class="sb-mini-btn" id="set-end-now">Use playhead</button>
+                  </div>
+                </div>
+                <div class="sb-trim-summary" id="trim-summary">Clip length: <strong>10.0s</strong></div>
+                <label class="sb-check">
+                  <input type="checkbox" id="trim-exact" checked>
+                  <span>Frame-accurate cut (uncheck for instant stream copy)</span>
+                </label>
+              </div>
+
+              <!-- CONVERT -->
+              <div class="sb-mode-panel" data-panel="convert" hidden>
+                <label class="sb-label">Choose output format</label>
+                <div class="sb-preset-row">
+                  <button type="button" class="sb-chip is-active" data-format="mp4">MP4</button>
+                  <button type="button" class="sb-chip" data-format="gif">GIF</button>
+                  <button type="button" class="sb-chip" data-format="webm">WebM</button>
+                  <button type="button" class="sb-chip" data-format="mp3">MP3 Audio</button>
+                </div>
+                <div class="sb-inline-row" id="convert-res-row">
+                  <label class="sb-label-sm" for="convert-res">Resolution cap</label>
+                  <select id="convert-res" class="sb-select">
+                    <option value="0">Keep original</option>
+                    <option value="1080">Max 1080p</option>
+                    <option value="720">Max 720p</option>
+                    <option value="480">Max 480p</option>
+                  </select>
+                </div>
+                <p class="sb-note" id="convert-note">Clean H.264 + AAC MP4 that plays everywhere (iPhone, Discord, WhatsApp, TVs).</p>
+              </div>
+            </div>
+
+            <!-- Main CTA -->
+            <button type="button" class="btn sb-go-btn" id="process-btn" disabled>
+              <span id="process-btn-label">Squeeze it &nearr;</span>
+            </button>
+
+            <!-- Real % Progress + ETA + Cancel -->
+            <div class="sb-progress" id="progress-box" hidden>
+              <div class="sb-progress-head">
+                <span id="progress-text">Preparing…</span>
+                <strong id="progress-pct">0%</strong>
+              </div>
+              <div class="sb-progress-track">
+                <div class="sb-progress-bar" id="progress-bar" style="width: 0%"></div>
+              </div>
+              <div class="sb-progress-foot">
+                <span id="progress-eta">Estimating time…</span>
+                <button type="button" class="sb-cancel-btn" id="cancel-btn">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Error Banner -->
+            <div class="sb-error" id="error-box" hidden role="alert"></div>
+
+            <!-- Output Result Card + Inline Preview Player -->
+            <div class="sb-result" id="result-box" hidden>
+              <div class="sb-result-stats">
+                <div class="sb-stat">
+                  <span class="sb-stat-label">Before</span>
+                  <strong id="res-before">—</strong>
+                </div>
+                <div class="sb-arrow">&rarr;</div>
+                <div class="sb-stat">
+                  <span class="sb-stat-label">After</span>
+                  <strong id="res-after">—</strong>
+                </div>
+                <div class="sb-save-pill" id="res-saved">-0%</div>
+              </div>
+              <div class="sb-output-preview" id="output-preview"></div>
+              <div class="sb-result-actions">
+                <a class="btn sb-download-btn" id="download-link" download>Download &darr;</a>
+                <span class="sb-elapsed" id="res-elapsed">Done in 1.2s</span>
+              </div>
+              <details class="sb-cmd-peek">
+                <summary>Technical details</summary>
+                <code id="res-cmd"></code>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right-side Hero Mode Rail -->
+      <div class="sb-rail" role="group" aria-label="Switch video mode">
+        <button type="button" class="sb-rail-arrow" id="rail-prev" aria-label="Previous mode">&uarr;</button>
+        <button type="button" class="sb-rail-thumb is-active" data-state="0" aria-pressed="true" aria-label="Compress video" title="Compress (1)">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+        </button>
+        <button type="button" class="sb-rail-thumb" data-state="1" aria-pressed="false" aria-label="Trim video" title="Trim (2)">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        </button>
+        <button type="button" class="sb-rail-thumb" data-state="2" aria-pressed="false" aria-label="Convert video" title="Convert (3)">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+        </button>
+        <button type="button" class="sb-rail-arrow" id="rail-next" aria-label="Next mode">&darr;</button>
+      </div>
+    </section>
+
+    <!-- Web-only product reference sections (auto-hidden inside Electron desktop app) -->
+    <div class="sb-web-sections">
+      <!-- Tilted Proof Ticker Strip -->
+      <div class="sb-ticker" aria-label="100 percent private, zero cloud uploads, no watermarks, exact target file sizes, fast local processing">
+        <div class="sb-ticker-track" aria-hidden="true">
+          <div class="sb-ticker-group">
+            <span><b>100%</b> private <span class="star">&#10022;</span></span>
+            <span>Zero cloud uploads <span class="star">&#10022;</span></span>
+            <span>No watermarks <span class="star">&#10022;</span></span>
+            <span><b>Exact</b> target size <span class="star">&#10022;</span></span>
+            <span>Batch queue ready <span class="star">&#10022;</span></span>
+            <span>No account needed <span class="star">&#10022;</span></span>
+            <span><b>100%</b> private <span class="star">&#10022;</span></span>
+            <span>Zero cloud uploads <span class="star">&#10022;</span></span>
+            <span>No watermarks <span class="star">&#10022;</span></span>
+            <span><b>Exact</b> target size <span class="star">&#10022;</span></span>
+            <span>Batch queue ready <span class="star">&#10022;</span></span>
+            <span>No account needed <span class="star">&#10022;</span></span>
+          </div>
+          <div class="sb-ticker-group">
+            <span><b>100%</b> private <span class="star">&#10022;</span></span>
+            <span>Zero cloud uploads <span class="star">&#10022;</span></span>
+            <span>No watermarks <span class="star">&#10022;</span></span>
+            <span><b>Exact</b> target size <span class="star">&#10022;</span></span>
+            <span>Batch queue ready <span class="star">&#10022;</span></span>
+            <span>No account needed <span class="star">&#10022;</span></span>
+            <span><b>100%</b> private <span class="star">&#10022;</span></span>
+            <span>Zero cloud uploads <span class="star">&#10022;</span></span>
+            <span>No watermarks <span class="star">&#10022;</span></span>
+            <span><b>Exact</b> target size <span class="star">&#10022;</span></span>
+            <span>Batch queue ready <span class="star">&#10022;</span></span>
+            <span>No account needed <span class="star">&#10022;</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cream Field: Actionable Platform Size Limits -->
+      <section class="sb-field sb-cream" id="limits">
+        <div class="sb-wrap sb-reveal">
+          <span class="sb-eyebrow sb-eyebrow-dark">Upload Limits</span>
+          <h2 class="sb-title">Pick your destination. We’ll hit the limit.</h2>
+          <div class="sb-limits-grid">
+            <button type="button" class="sb-limit-card" data-preset-mb="10">
+              <span class="sb-tag sb-tag-blue">Email</span>
+              <strong>10 MB</strong>
+              <span>Safe for Gmail, Outlook, and corporate attachment caps.</span>
+            </button>
+            <button type="button" class="sb-limit-card" data-preset-mb="16">
+              <span class="sb-tag sb-tag-yellow">WhatsApp</span>
+              <strong>16 MB</strong>
+              <span>Standard video attachment limit across mobile and web.</span>
+            </button>
+            <button type="button" class="sb-limit-card" data-preset-mb="25">
+              <span class="sb-tag sb-tag-red">Discord</span>
+              <strong>25 MB</strong>
+              <span>Fits server channels cleanly without lowering audio clarity.</span>
+            </button>
+            <button type="button" class="sb-limit-card" data-preset-mb="50">
+              <span class="sb-tag sb-tag-dark">Slack · Web</span>
+              <strong>50 MB</strong>
+              <span>Crisp 1080p clips for product demos, docs, and feedback.</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blue Field: Practical FAQ -->
+      <section class="sb-field sb-blue" id="faq">
+        <div class="sb-wrap sb-reveal">
+          <span class="sb-eyebrow">FAQ</span>
+          <h2 class="sb-title">Quick answers before you drop a file.</h2>
+          <div class="sb-faq-list">
+            <details class="sb-faq-item">
+              <summary>Are my videos ever uploaded to a server?</summary>
+              <p>No. Every clip is processed directly on your own computer. Temporary working files are cleaned up automatically once your download finishes or you cancel.</p>
+            </details>
+            <details class="sb-faq-item">
+              <summary>Which video formats are supported?</summary>
+              <p>Drop any MP4, MOV, MKV, WebM, AVI, FLV, or WMV file. Export as universal MP4, palette-optimized looping GIF, WebM, or audio-only MP3.</p>
+            </details>
+            <details class="sb-faq-item">
+              <summary>How does SqueezeBox hit an exact MB limit?</summary>
+              <p>It reads your video’s exact duration and audio track, reserves an 8% container safety margin, and calculates the highest video bitrate that fits cleanly under your target size.</p>
+            </details>
+            <details class="sb-faq-item">
+              <summary>Can I process multiple videos at once?</summary>
+              <p>Yes. Drop or select several videos together and SqueezeBox queues them sequentially, showing real progress, ETA, and individual download buttons for each finished clip.</p>
+            </details>
+            <details class="sb-faq-item">
+              <summary>Why are GIF exports capped at 20 seconds?</summary>
+              <p>Long uncompressed GIFs balloon to tens of megabytes quickly. Capping at 20 seconds with a custom color palette keeps them crisp and shareable—use the Trim tab first if you want a specific moment.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="sb-footer">
+    <div class="sb-wrap sb-footer-inner">
+      <span class="brand sb-brand-sm">SqueezeBox</span>
+      <p>Fast, private video tools — processed entirely on your device. &copy; 2026 Akshat Singh</p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
